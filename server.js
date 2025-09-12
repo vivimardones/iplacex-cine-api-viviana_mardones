@@ -1,5 +1,6 @@
 import express, { urlencoded } from "express";
 import cors from "cors";
+import client from "./src/common/db.js";
 
 const app = express();
 const PORT = 3000 || 4000;
@@ -9,4 +10,10 @@ app.use(express.json());
 app.use(urlencoded({ extended: true }));
 
 app.get("/", (req, res) => {res.status(200).send("Bienvenido al cine Iplacex")});
-app.listen(PORT, () => console.log(`Servidor escuchando en el puerto ${PORT}`));
+
+client.connect().then(() => {
+  console.log("Conectado a la base de datos");
+  app.listen(PORT, () => console.log(`Servidor escuchando en el puerto ${PORT}`));
+}).catch((err) => {
+  console.error("Error al conectar a la base de datos", err);
+});
