@@ -31,3 +31,11 @@ async function handleInsertActorRequest(req, res) {
     res.status(500).send({ message: "Error al insertar el actor", error: err });
   }
 }
+async function handleGetActoresRequest(req, res) {
+  await actorCollection.find({}).toArray().then((result) => {
+      return res.status(200).send(result);
+    })
+    .catch((err) => {
+      return res.status(500).send({ message: "Error al obtener los actores", error: err });
+    });
+}
