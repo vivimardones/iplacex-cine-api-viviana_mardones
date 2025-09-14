@@ -27,3 +27,20 @@ async function handleGetPeliculasRequest(req, res) {
         return res.status(500).send({message: "Error al obtener las peliculas", error: err});
     });
 }
+
+async function handleGetPeliculaByIdRequest(req, res) {
+    let id = req.params.id;
+    try {
+        let oid = ObjectId.createFromHexString(id);
+        await peliculaCollection.findOne({_id: oid}).then(result => {
+            if (result === null) {
+                return res.status(404).send({message: "Pelicula no encontrada"});
+            }
+            return res.status(200).send(result);
+        }).catch(err => {
+            return res.status(500).send({error: err.code});
+        });
+    }catch (error) {
+        return res.status(400).send({message: "No se pudo formar el ID", error: error});
+    }
+}
