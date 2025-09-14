@@ -1,12 +1,19 @@
 import express from 'express';
-import peliculaController from './controllers/peliculaController.js';
+import peliculaController from './pelicula/peliculaController.js';
+import actorController from "./actor/actorController.js";
 
 const peliculaRoutes = express.Router();
+const actorRoutes = express.Router();
 
-peliculaRoutes.post('/pelicula', peliculaController.handleCreatePeliculaRequest);
+peliculaRoutes.post('/pelicula', peliculaController.handleInsertPeliculaRequest);
 peliculaRoutes.get('/peliculas', peliculaController.handleGetPeliculasRequest);
 peliculaRoutes.get('/pelicula/:id', peliculaController.handleGetPeliculaByIdRequest);
 peliculaRoutes.put('/pelicula/:id', peliculaController.handleUpdatePeliculaByIdRequest);
 peliculaRoutes.delete('/pelicula/:id', peliculaController.handleDeletePeliculaByIdRequest);
 
-export default peliculaRoutes;
+actorRoutes.post('/actor', actorController.handleInsertActorRequest);
+actorRoutes.get('/actores', actorController.handleGetActoresRequest);
+actorRoutes.get('/actor/:id', actorController.handleGetActorByIdRequest);
+actorRoutes.get('/actor/:idPelicula', actorController.handleGetActoresByPeliculaIdRequest);
+
+export default{ peliculaRoutes, actorRoutes };
