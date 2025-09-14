@@ -41,6 +41,29 @@ async function handleGetPeliculaByIdRequest(req, res) {
             return res.status(500).send({error: err.code});
         });
     }catch (error) {
-        return res.status(400).send({message: "No se pudo formar el ID", error: error});
+        return res.status(400).send({message: "Id mal formado", error: error});
+    }
+}
+
+async function handleUpdatePeliculaByIdRequest(req, res) {
+    let id = req.params.id;
+    let data = req.body;
+    try {
+        let oid = ObjectId.createFromHexString(id);
+        let pelicula = Pelicula;
+        pelicula.nombre = data.nombre;
+        pelicula.generos = data.generos;
+        pelicula.anioEstreno = data.anioEstreno;
+        await peliculaCollection.updateOne({_id: oid}, {$set: pelicula}).then(result => {
+            if (result.matchedCount === 0) {
+                return res.status(404).send({message: "Pelicula no encontrada"});
+            }
+            return res.status(200).send({message: "Pelicula actualizada"});
+        }).catch(err => {
+            return res.status(500).send({error: err.code});
+        }
+        );
+    }catch (error) {
+        return res.status(400).send({message: "Id mal formado", error: error});
     }
 }
