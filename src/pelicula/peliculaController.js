@@ -20,3 +20,10 @@ async function handleInsertPeliculaRequest(req, res) {
         res.status(500).send({message: "Error al insertar la pelicula", error: err});
     });
 }
+async function handleGetPeliculasRequest(req, res) {
+    await peliculaCollection.find({}).toArray().then(result => {
+        return res.status(200).send(result);
+    }).catch(err => {
+        return res.status(500).send({message: "Error al obtener las peliculas", error: err});
+    });
+}
