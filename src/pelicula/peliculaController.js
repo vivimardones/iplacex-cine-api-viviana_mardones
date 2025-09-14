@@ -67,3 +67,28 @@ async function handleUpdatePeliculaByIdRequest(req, res) {
         return res.status(400).send({message: "Id mal formado", error: error});
     }
 }
+
+async function handleDeletePeliculaByIdRequest(req, res) {
+    let id = req.params.id;
+    try {
+        let oid = ObjectId.createFromHexString(id); 
+        await peliculaCollection.deleteOne({_id: oid}).then(result => {
+            if (result.deletedCount === 0) {
+                return res.status(404).send({message: "Pelicula no encontrada"});
+            }
+            return res.status(200).send({message: "Pelicula eliminada"});
+        }).catch(err => {
+            return res.status(500).send({error: err.code});
+        });
+    }catch (error) {
+        return res.status(400).send({message: "Id mal formado", error: error});
+    }
+}
+
+export {
+    handleInsertPeliculaRequest,
+    handleGetPeliculasRequest,
+    handleGetPeliculaByIdRequest,
+    handleUpdatePeliculaByIdRequest,
+    handleDeletePeliculaByIdRequest
+};
