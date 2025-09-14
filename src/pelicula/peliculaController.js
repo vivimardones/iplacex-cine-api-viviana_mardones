@@ -1,0 +1,22 @@
+import { ObjectId } from "mongodb";
+import client from "../common/db";
+import { Pelicula } from "./pelicula";
+
+const peliculaCollection = client.db('cine-db').collection('peliculas');
+
+async function handleInsertPeliculaRequest(req, res) {
+    let data = req.body;
+    let pelicula = Pelicula;
+    pelicula.nombre = data.nombre;
+    pelicula.generos = data.generos;
+    pelicula.anioEstreno = data.anioEstreno;
+
+    await peliculaCollection.insertOne(pelicula).then(result => {
+        if (result === null) {
+            return res.status(400).send({message: "No se pudo insertar la pelicula"});
+        }
+        res.status(201).send({message: "Pelicula insertada", id: result.insertedId});
+    }).catch(err => {
+        res.status(500).send({message: "Error al insertar la pelicula", error: err});
+    });
+}
