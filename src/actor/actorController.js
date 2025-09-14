@@ -1,8 +1,7 @@
 import { ObjectId } from "mongodb";
-import client from "../common/db";
-import { Actor } from "./actor";
-import { peliculaCollection } from "../pelicula/peliculaController";
-import e from "express";
+import client from "../common/db.js";
+import { Actor } from "./actor.js";
+import peliculaController from "../pelicula/peliculaController.js";
 
 const actorCollection = client.db("cine-db").collection("actores");
 
@@ -12,7 +11,7 @@ async function handleInsertActorRequest(req, res) {
   let actor = Actor;
 
   try {
-    const pelicula = await peliculaCollection.handleGetPeliculaByIdRequest(actor.idPelicula, res);
+    const pelicula = await peliculaController.handleGetPeliculaByIdRequest(actor.idPelicula, res);
     if (!pelicula) {
       return res.status(404).send({ message: "Película no encontrada" });
     }
@@ -74,7 +73,7 @@ async function handleGetActoresByPeliculaIdRequest(req, res) {
     }
 }
 
-export {
+export default{
   handleInsertActorRequest,
   handleGetActoresRequest,
   handleGetActorByIdRequest,
