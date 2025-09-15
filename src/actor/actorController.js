@@ -1,7 +1,7 @@
 import { ObjectId } from "mongodb";
 import client from "../common/db.js";
 import { Actor } from "./actor.js";
-import peliculaController from "../pelicula/peliculaController.js";
+import { peliculaCollection } from "../pelicula/peliculaController.js";
 
 const actorCollection = client.db("cine-db").collection("actores");
 
@@ -11,11 +11,11 @@ async function handleInsertActorRequest(req, res) {
   let actor = Actor;
 
   try {
-    const pelicula = await peliculaController.handleGetPeliculaByIdRequest(actor.idPelicula, res);
+    const pelicula = await peliculaCollection.findOne({ _id: ObjectId(idPelicula) });
     if (!pelicula) {
       return res.status(404).send({ message: "Película no encontrada" });
     }
-    actor.idPelicula = idPelicula._id;
+    actor.idPelicula = idPelicula;
     actor.nombre = data.nombre;
     actor.edad = data.edad;
     actor.estaRetirado = data.estaRetirado;
@@ -28,9 +28,10 @@ async function handleInsertActorRequest(req, res) {
       res.status(201).send({ message: "Actor insertado", id: result.insertedId });
     });
   } catch (err) {
-    res.status(500).send({ message: "Error al insertar el actor", error: err });
+    res.status(500).send({ message: "Error al insertar el actor", error: err.code });
   }
 }
+
 async function handleGetActoresRequest(req, res) {
   await actorCollection.find({}).toArray().then((result) => {
       return res.status(200).send(result);
@@ -56,11 +57,16 @@ async function handleGetActorByIdRequest(req, res) {
         return res.status(400).send({message: "Id mal formado", error: error});
     }
 }
-async function handleGetActoresByPeliculaIdRequest(req, res) {
-    let idPelicula = req.params.idPelicula;
+async function handleGetActoresByPeliculaRequest(req, res) {
+    let idPelis = req.params.pelicula;
     try {
-        let oid = ObjectId.createFromHexString(idPelicula);
-        await actorCollection.find({idPelicula: oid}).toArray().then(result => {
+        let oid = ObjectId.createFromHexString(idPelis);
+        const pelicula = await peliculaCollection.findOne({ _id: oid});
+        if (!pelicula) {
+          return res.status(404).send({ message: "Película no encontrada" });
+        }
+
+        await actorCollection.find({idPelicula: idPelis}).toArray().then(result => {
             if (result.length === 0) {
                 return res.status(404).send({message: "No se encontraron actores para la película"});
             }
@@ -77,5 +83,5 @@ export default{
   handleInsertActorRequest,
   handleGetActoresRequest,
   handleGetActorByIdRequest,
-  handleGetActoresByPeliculaIdRequest
+  handleGetActoresByPeliculaRequest
 }
