@@ -7,15 +7,16 @@ const actorCollection = client.db("cine-db").collection("actores");
 
 async function handleInsertActorRequest(req, res) {
   let data = req.body;
-  let idPelicula = data.idPelicula;
+  let idPelis = data.idPelicula;
   let actor = Actor;
 
   try {
-    const pelicula = await peliculaCollection.findOne({ _id: ObjectId(idPelicula) });
+    let oid = ObjectId.createFromHexString(idPelis);
+    const pelicula = await peliculaCollection.findOne({ _id: oid });
     if (!pelicula) {
       return res.status(404).send({ message: "Película no encontrada" });
     }
-    actor.idPelicula = idPelicula;
+    actor.idPelicula = idPelis;
     actor.nombre = data.nombre;
     actor.edad = data.edad;
     actor.estaRetirado = data.estaRetirado;
@@ -65,8 +66,7 @@ async function handleGetActoresByPeliculaRequest(req, res) {
         if (!pelicula) {
           return res.status(404).send({ message: "Película no encontrada" });
         }
-
-        await actorCollection.find({idPelicula: idPelis}).toArray().then(result => {
+         await actorCollection.find({idPelicula: idPelis}).toArray().then((result) => {
             if (result.length === 0) {
                 return res.status(404).send({message: "No se encontraron actores para la película"});
             }
