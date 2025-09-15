@@ -14,6 +14,6 @@ peliculaRoutes.delete('/pelicula/:id', peliculaController.handleDeletePeliculaBy
 actorRoutes.post('/actor', actorController.handleInsertActorRequest);
 actorRoutes.get('/actores', actorController.handleGetActoresRequest);
 actorRoutes.get('/actor/:id', actorController.handleGetActorByIdRequest);
-actorRoutes.get('/actor/:idPelicula', actorController.handleGetActoresByPeliculaIdRequest);
+actorRoutes.get('/actor/pelicula/:pelicula', actorController.handleGetActoresByPeliculaRequest);
 
 export default{ peliculaRoutes, actorRoutes };
